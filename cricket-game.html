@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cricket Blitz 🏏</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07111a;--bg2:#0d1e14;--panel:rgba(8,20,12,.9);
+  --gold:#f5c842;--gold2:#b8922e;--gold3:#fff8dc;
+  --teal:#2dd4bf;--blue:#38bdf8;
+  --green:#2ecc71;--red:#e74c3c;--purple:#c084fc;
+  --text:#e8f5e8;--muted:#6b8f6b;--dim:#3a5a3a;
+  --border:rgba(245,200,66,.18);--border2:rgba(45,212,191,.15)
+}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* BG */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-grad{background:
+  radial-gradient(ellipse 130% 45% at 50% 105%,rgba(15,55,15,.7) 0%,transparent 60%),
+  radial-gradient(ellipse 55% 28% at 18% 108%,rgba(245,200,66,.07) 0%,transparent 50%),
+  radial-gradient(ellipse 55% 28% at 82% 108%,rgba(245,200,66,.07) 0%,transparent 50%),
+  linear-gradient(180deg,#010306 0%,#040c0e 40%,#071508 100%)}
+.bg-stars{background-image:
+  radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.55) 0%,transparent 100%),
+  radial-gradient(1px 1px at 72% 9%,rgba(255,255,255,.45) 0%,transparent 100%),
+  radial-gradient(1px 1px at 44% 4%,rgba(255,255,255,.65) 0%,transparent 100%),
+  radial-gradient(1px 1px at 88% 22%,rgba(255,255,255,.38) 0%,transparent 100%),
+  radial-gradient(1px 1px at 28% 14%,rgba(255,255,255,.48) 0%,transparent 100%),
+  radial-gradient(1px 1px at 58% 7%,rgba(255,255,255,.55) 0%,transparent 100%),
+  radial-gradient(1px 1px at 8% 38%,rgba(255,255,255,.28) 0%,transparent 100%),
+  radial-gradient(1px 1px at 93% 32%,rgba(255,255,255,.35) 0%,transparent 100%)}
+.fl{position:fixed;bottom:0;width:3px;
+  background:linear-gradient(to top,rgba(255,255,215,.11),transparent);
+  transform-origin:bottom center}
+.fl1{left:11%;height:72vh;transform:rotate(-8deg)}
+.fl2{right:11%;height:72vh;transform:rotate(8deg)}
+.fl3{left:4%;height:52vh;transform:rotate(-16deg)}
+.fl4{right:4%;height:52vh;transform:rotate(16deg)}
+
+/* LAYOUT */
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;
+  padding:1.2rem 1rem 3rem;
+  display:flex;flex-direction:column;align-items:center;gap:1.1rem}
+
+/* HEADER */
+header{text-align:center;padding:.3rem 0 .1rem}
+.title{font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.6rem,10vw,4.8rem);letter-spacing:.08em;line-height:1;
+  background:linear-gradient(135deg,var(--gold) 0%,var(--gold3) 50%,var(--gold2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 18px rgba(245,200,66,.4))}
+.subtitle{font-size:.8rem;font-weight:500;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--muted);margin-top:.15rem}
+
+/* PLAYERS PANEL */
+.players-panel{width:100%;display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:start}
+
+.player-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:.9rem;
+  padding:.85rem 1rem;position:relative;overflow:hidden;
+  transition:border-color .3s,box-shadow .3s}
+.player-card.batting{border-color:rgba(245,200,66,.5);box-shadow:0 0 22px rgba(245,200,66,.14)}
+.player-card.out-card{opacity:.45;filter:grayscale(.55)}
+.player-card::before{content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(245,200,66,.04),transparent 60%);pointer-events:none}
+
+.bowler-card{
+  background:var(--panel);border:1px solid var(--border2);border-radius:.9rem;
+  padding:.85rem 1rem;position:relative;overflow:hidden}
+.bowler-card::before{content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(45,212,191,.04),transparent 60%);pointer-events:none}
+
+.pc-flag,.bc-flag{font-size:1.3rem;line-height:1;margin-bottom:.28rem}
+.pc-name{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.06em;
+  color:var(--text);line-height:1;margin-bottom:.08rem}
+.bc-name{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.06em;
+  color:var(--text);line-height:1;margin-bottom:.08rem}
+.pc-role,.bc-role{font-size:.64rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;margin-bottom:.45rem}
+.pc-role{color:var(--muted)}
+.bc-role{color:rgba(45,212,191,.55)}
+.pc-stats,.bc-stats{display:flex;gap:.75rem}
+.stat-lbl{font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;line-height:1}
+.pc-stats .stat-val{color:var(--gold)}
+.bc-stats .stat-val{color:var(--teal)}
+.stat-val.pop-anim{animation:miniPop .25s ease-out}
+@keyframes miniPop{50%{transform:scale(1.38);filter:brightness(1.4)}100%{transform:scale(1)}}
+
+.batting-badge,.out-badge{
+  position:absolute;top:.45rem;right:.45rem;
+  font-size:.55rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:.14rem .48rem;border-radius:2rem}
+.batting-badge{background:rgba(245,200,66,.14);color:var(--gold);border:1px solid rgba(245,200,66,.35)}
+.out-badge{background:rgba(231,76,60,.13);color:var(--red);border:1px solid rgba(231,76,60,.35)}
+
+.vs-divider{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding-top:.1rem}
+.vs-text{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;color:var(--muted);letter-spacing:.1em}
+.vs-dot{width:5px;height:5px;border-radius:50%;background:var(--dim)}
+
+/* BATTING ORDER */
+.batting-order{width:100%;background:var(--panel);border:1px solid var(--border);
+  border-radius:.75rem;padding:.7rem 1rem}
+.bo-title{font-size:.62rem;font-weight:600;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:.45rem}
+.bo-list{display:flex;gap:.4rem;flex-wrap:wrap}
+.bo-player{display:flex;align-items:center;gap:.3rem;font-size:.72rem;
+  padding:.22rem .55rem;border-radius:2rem;border:1px solid transparent;transition:all .2s}
+.bp-batting{background:rgba(245,200,66,.11);border-color:rgba(245,200,66,.32);color:var(--gold)}
+.bp-waiting{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.07);color:var(--muted)}
+.bp-out{background:rgba(231,76,60,.06);border-color:rgba(231,76,60,.18);
+  color:rgba(231,76,60,.5);text-decoration:line-through}
+.bo-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.bd-batting{background:var(--gold)}
+.bd-waiting{background:var(--dim)}
+.bd-out{background:var(--red)}
+
+/* SCOREBOARD */
+.sb-wrap{position:relative;width:100%}
+.scoreboard{
+  width:100%;background:var(--panel);border:1px solid var(--border);
+  border-radius:1rem;padding:1.1rem 1.4rem;backdrop-filter:blur(14px);
+  box-shadow:0 8px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(245,200,66,.08);
+  position:relative;overflow:hidden}
+.sb-sweep{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;z-index:5}
+.sb-ring{position:absolute;inset:-1px;border-radius:inherit;
+  pointer-events:none;opacity:0;border:2px solid transparent;z-index:4}
+
+.score-main{display:flex;justify-content:center;align-items:baseline;gap:.4rem;margin-bottom:.35rem}
+.score-runs{
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(3.2rem,11vw,5.2rem);
+  line-height:1;color:var(--gold);
+  filter:drop-shadow(0 0 14px rgba(245,200,66,.45));display:inline-block}
+.score-sep{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,7vw,3.2rem);color:var(--muted)}
+.score-wkts{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.2rem,11vw,5.2rem);
+  line-height:1;color:var(--red)}
+.score-meta{display:flex;justify-content:center;gap:2rem;
+  font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);border-top:1px solid var(--border);padding-top:.62rem;margin-top:.38rem}
+.meta-val{color:var(--text);font-size:.92rem;font-weight:700}
+
+@keyframes scorePop{0%{transform:scale(1)}50%{transform:scale(1.2);filter:drop-shadow(0 0 28px rgba(245,200,66,.85))}100%{transform:scale(1)}}
+.score-runs.pop{animation:scorePop .32s ease-out}
+@keyframes digitRollUp{
+  0%{transform:translateY(36px) scale(.8);opacity:0;filter:blur(4px)}
+  55%{transform:translateY(-5px) scale(1.05);opacity:1;filter:blur(0)}
+  75%{transform:translateY(2px) scale(.98)}
+  100%{transform:translateY(0) scale(1);opacity:1}}
+.score-runs.roll-up{animation:digitRollUp .52s cubic-bezier(.22,.68,0,1.3) forwards}
+@keyframes runsColorFour{
+  0%{color:var(--gold);filter:drop-shadow(0 0 14px rgba(245,200,66,.45))}
+  20%{color:#7dd3fc;filter:drop-shadow(0 0 28px rgba(56,189,248,.9))}
+  65%{color:var(--blue);filter:drop-shadow(0 0 18px rgba(56,189,248,.6))}
+  100%{color:var(--gold);filter:drop-shadow(0 0 14px rgba(245,200,66,.45))}}
+.score-runs.color-four{animation:runsColorFour 1.1s ease forwards}
+@keyframes runsColorSix{
+  0%{color:var(--gold);filter:drop-shadow(0 0 14px rgba(245,200,66,.45))}
+  15%{color:#fffde7;filter:drop-shadow(0 0 38px rgba(255,255,200,1)) drop-shadow(0 0 18px rgba(245,200,66,.9))}
+  40%{color:#ffe082;filter:drop-shadow(0 0 22px rgba(245,200,66,.8))}
+  100%{color:var(--gold);filter:drop-shadow(0 0 14px rgba(245,200,66,.45))}}
+.score-runs.color-six{animation:runsColorSix 1.4s ease forwards}
+
+@keyframes sbFlashFour{
+  0%{box-shadow:0 8px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(245,200,66,.08);border-color:rgba(245,200,66,.18)}
+  15%{box-shadow:0 0 0 3px rgba(56,189,248,.85),0 0 38px rgba(56,189,248,.5),0 0 80px rgba(56,189,248,.22),inset 0 0 28px rgba(56,189,248,.08);border-color:rgba(56,189,248,.9);background:rgba(8,28,48,.96)}
+  50%{box-shadow:0 0 0 2px rgba(56,189,248,.4),0 0 22px rgba(56,189,248,.3);border-color:rgba(56,189,248,.5)}
+  100%{box-shadow:0 8px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(245,200,66,.08);border-color:rgba(245,200,66,.18);background:var(--panel)}}
+.scoreboard.flash-four{animation:sbFlashFour 1.1s ease forwards}
+
+@keyframes sbFlashSix{
+  0%{box-shadow:0 8px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(245,200,66,.08);border-color:rgba(245,200,66,.18)}
+  10%{box-shadow:0 0 0 4px rgba(245,200,66,1),0 0 55px rgba(245,200,66,.7),0 0 110px rgba(245,200,66,.3),inset 0 0 38px rgba(245,200,66,.12);border-color:rgba(245,200,66,1);background:rgba(28,18,0,.97)}
+  32%{box-shadow:0 0 0 3px rgba(245,200,66,.65),0 0 36px rgba(245,200,66,.45);border-color:rgba(245,200,66,.75)}
+  65%{box-shadow:0 0 0 1px rgba(245,200,66,.25),0 0 16px rgba(245,200,66,.18);border-color:rgba(245,200,66,.35)}
+  100%{box-shadow:0 8px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(245,200,66,.08);border-color:rgba(245,200,66,.18);background:var(--panel)}}
+.scoreboard.flash-six{animation:sbFlashSix 1.4s ease forwards}
+
+.sb-sweep.sweep-four{
+  background:linear-gradient(105deg,transparent 0%,rgba(56,189,248,.16) 40%,rgba(56,189,248,.3) 50%,rgba(56,189,248,.16) 60%,transparent 100%);
+  animation:sweepAcross .7s ease-out forwards}
+.sb-sweep.sweep-six{
+  background:linear-gradient(105deg,transparent 0%,rgba(245,200,66,.18) 35%,rgba(255,255,200,.48) 50%,rgba(245,200,66,.18) 65%,transparent 100%);
+  animation:sweepAcross .62s ease-out forwards}
+@keyframes sweepAcross{
+  0%{opacity:0;transform:translateX(-110%)}
+  15%{opacity:1}
+  80%{opacity:1;transform:translateX(110%)}
+  100%{opacity:0;transform:translateX(110%)}}
+
+.sb-ring.ring-four{border-color:rgba(56,189,248,.7);animation:ringPulse .9s ease-out forwards}
+.sb-ring.ring-six{border-color:rgba(245,200,66,.9);animation:ringPulse 1.1s ease-out forwards}
+.sb-ring.ring-six.delay{animation-delay:.18s;border-color:rgba(255,255,200,.5)}
+@keyframes ringPulse{0%{opacity:0;transform:scale(1)}20%{opacity:1;transform:scale(1.01)}100%{opacity:0;transform:scale(1.06)}}
+
+.score-banner{
+  position:absolute;left:50%;top:0;transform:translateX(-50%);
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(1.3rem,5.5vw,1.9rem);
+  letter-spacing:.14em;padding:.28rem 1.3rem .18rem;
+  border-radius:2rem;pointer-events:none;white-space:nowrap;z-index:20;opacity:0}
+.b-four{color:#082030;background:linear-gradient(135deg,var(--blue),#7dd3fc);
+  box-shadow:0 4px 18px rgba(56,189,248,.6);animation:bannerFly 1.2s ease forwards}
+.b-six{color:#1a0f00;background:linear-gradient(135deg,var(--gold),var(--gold3),var(--gold2));
+  box-shadow:0 4px 26px rgba(245,200,66,.8);animation:bannerFly 1.5s ease forwards}
+@keyframes bannerFly{
+  0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.7)}
+  18%{opacity:1;transform:translateX(-50%) translateY(-55px) scale(1.08)}
+  55%{opacity:1;transform:translateX(-50%) translateY(-75px) scale(1)}
+  85%{opacity:.8;transform:translateX(-50%) translateY(-105px) scale(.95)}
+  100%{opacity:0;transform:translateX(-50%) translateY(-135px) scale(.8)}}
+
+@keyframes screenShake{
+  0%{transform:translate(0,0) rotate(0)}
+  15%{transform:translate(-4px,-3px) rotate(-.4deg)}
+  30%{transform:translate(4px,3px) rotate(.4deg)}
+  45%{transform:translate(-3px,2px) rotate(-.2deg)}
+  60%{transform:translate(3px,-2px) rotate(.2deg)}
+  75%{transform:translate(-1px,1px)}
+  100%{transform:translate(0,0) rotate(0)}}
+.wrap.shake{animation:screenShake .44s ease-out}
+
+/* PITCH */
+.pitch-visual{
+  width:100%;max-width:420px;aspect-ratio:16/7;position:relative;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 62%,#2d5a1b 0%,#1a3a10 42%,#0f2208 82%);
+  border:2px solid rgba(245,200,66,.13);
+  box-shadow:0 0 55px rgba(18,75,18,.4),inset 0 0 28px rgba(0,0,0,.5);
+  overflow:visible;display:flex;align-items:center;justify-content:center}
+.pitch-strip{width:20%;height:55%;
+  background:linear-gradient(180deg,#c8a96e,#b8956a 50%,#a07850);
+  border-radius:4px;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.pitch-crease{position:absolute;left:0;right:0;height:2px;background:rgba(255,255,255,.6)}
+.pitch-crease.top{top:12%}.pitch-crease.bot{bottom:12%}
+.wicket{position:absolute;bottom:10%;display:flex;gap:3px;align-items:flex-end}
+.w-bat{left:50%;transform:translateX(-50%) translateX(-33px)}
+.w-bowl{left:50%;transform:translateX(-50%) translateX(33px)}
+.stump{width:3px;height:18px;
+  background:linear-gradient(to top,#d4af37,#f5e06e);
+  border-radius:1px;position:relative}
+.bail{position:absolute;top:-3px;left:-2px;right:-2px;height:3px;background:#f5e06e;border-radius:2px}
+@keyframes stumpFly{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(-32px) rotate(48deg);opacity:0}}
+.stump.fly{animation:stumpFly .5s ease-out forwards}
+.ball{position:absolute;width:22px;height:22px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#c0392b,#922b21);
+  box-shadow:0 2px 6px rgba(0,0,0,.5),inset 0 1px 2px rgba(255,255,255,.2);
+  left:50%;top:50%;transform:translate(-50%,-50%);z-index:10}
+.ball::after{content:'';position:absolute;inset:3px;border-radius:50%;border:1.5px solid rgba(255,255,255,.12)}
+@keyframes bDeliver{
+  0%{left:80%;top:30%;transform:translate(-50%,-50%) scale(.6);opacity:.9}
+  40%{left:50%;top:55%;transform:translate(-50%,-50%) scale(1);opacity:1}
+  70%{left:25%;top:40%;transform:translate(-50%,-50%) scale(1.1)}
+  100%{left:50%;top:50%;transform:translate(-50%,-50%) scale(1);opacity:.7}}
+@keyframes bSix{
+  0%{left:80%;top:30%;transform:translate(-50%,-50%) scale(.6);opacity:.9}
+  30%{left:50%;top:55%;transform:translate(-50%,-50%) scale(1.1)}
+  55%{left:14%;top:12%;transform:translate(-50%,-50%) scale(1.35);filter:drop-shadow(0 0 9px var(--gold))}
+  100%{left:-12%;top:3%;transform:translate(-50%,-50%) scale(.8);opacity:0}}
+@keyframes bFour{
+  0%{left:80%;top:30%;transform:translate(-50%,-50%) scale(.6)}
+  30%{left:50%;top:55%;transform:translate(-50%,-50%) scale(1.1)}
+  60%{left:9%;top:62%;transform:translate(-50%,-50%) scale(1.18);filter:drop-shadow(0 0 7px var(--blue))}
+  100%{left:-6%;top:78%;transform:translate(-50%,-50%) scale(.9);opacity:0}}
+@keyframes bWicket{
+  0%{left:80%;top:30%;transform:translate(-50%,-50%) scale(.6)}
+  50%{left:50%;top:55%;transform:translate(-50%,-50%) scale(1.1)}
+  100%{left:50%;top:78%;transform:translate(-50%,-50%) scale(.8);filter:drop-shadow(0 0 12px var(--red))}}
+.ball.a-dot{animation:bDeliver .7s ease-out forwards}
+.ball.a-run{animation:bDeliver .7s ease-out forwards}
+.ball.a-four{animation:bFour .76s ease-out forwards}
+.ball.a-six{animation:bSix .82s ease-out forwards}
+.ball.a-wkt{animation:bWicket .7s ease-out forwards}
+@keyframes batSwing{0%{transform:rotate(0)}30%{transform:rotate(-38deg)}60%{transform:rotate(18deg)}100%{transform:rotate(0)}}
+.bat-man{position:absolute;left:27%;bottom:12%;width:28px;height:36px;display:flex;flex-direction:column;align-items:center}
+.bm-head{width:10px;height:10px;background:var(--gold);border-radius:50%;margin-bottom:2px}
+.bm-body{width:8px;height:18px;background:var(--gold);border-radius:3px;position:relative}
+.bm-bat{position:absolute;right:-11px;top:2px;width:5px;height:22px;
+  background:linear-gradient(to bottom,#8B6914,#c8a840);
+  border-radius:2px;transform-origin:top center}
+.bat-man.swing .bm-bat{animation:batSwing .5s ease-out}
+
+/* RESULT BADGE */
+.result-area{text-align:center;min-height:3.2rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem}
+.result-badge{display:inline-block;font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(1.7rem,6.5vw,2.6rem);letter-spacing:.06em;
+  padding:.15rem 1.1rem .05rem;border-radius:6px;
+  opacity:0;transform:scale(.5) translateY(10px)}
+.result-badge.show{animation:badgePop .5s cubic-bezier(.22,.68,0,1.4) forwards}
+@keyframes badgePop{
+  0%{opacity:0;transform:scale(.5) translateY(10px)}
+  60%{opacity:1;transform:scale(1.12) translateY(-4px)}
+  100%{opacity:1;transform:scale(1) translateY(0)}}
+.r-dot{background:rgba(148,163,184,.13);color:#94a3b8;border:1px solid rgba(148,163,184,.28)}
+.r-run{background:rgba(46,204,113,.1);color:var(--green);border:1px solid rgba(46,204,113,.28)}
+.r-four{background:rgba(56,189,248,.1);color:var(--blue);border:1px solid rgba(56,189,248,.38)}
+.r-six{background:rgba(245,200,66,.13);color:var(--gold);border:1px solid rgba(245,200,66,.48)}
+.r-out{background:rgba(231,76,60,.13);color:var(--red);border:1px solid rgba(231,76,60,.38)}
+.r-ext{background:rgba(192,132,252,.1);color:var(--purple);border:1px solid rgba(192,132,252,.28)}
+.result-comm{font-size:.78rem;color:var(--muted);font-style:italic;opacity:0;animation:fadeIn .4s .3s forwards}
+@keyframes fadeIn{to{opacity:1}}
+
+/* TIMER */
+.timer-section{width:100%;background:var(--panel);border:1px solid var(--border);
+  border-radius:.8rem;padding:.72rem 1.1rem;
+  display:flex;align-items:center;gap:.9rem;backdrop-filter:blur(8px)}
+.timer-lbl{font-size:.62rem;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.timer-track{flex:1;height:10px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.timer-bar{height:100%;border-radius:99px;width:100%;
+  background:linear-gradient(90deg,var(--green),var(--gold));transition:width .1s linear,background .3s}
+.timer-bar.warn{background:linear-gradient(90deg,#e67e22,var(--gold))}
+.timer-bar.crit{background:var(--red);animation:tPulse .3s ease-in-out infinite alternate}
+@keyframes tPulse{from{opacity:1}to{opacity:.5}}
+.timer-digs{font-family:'Bebas Neue',sans-serif;font-size:1.12rem;letter-spacing:.1em;
+  color:var(--muted);min-width:3ch;text-align:right;flex-shrink:0;transition:color .3s}
+.timer-digs.warn{color:var(--gold)}
+.timer-digs.crit{color:var(--red)}
+
+/* OVER TRACKER */
+.over-tracker{width:100%;background:var(--panel);border:1px solid var(--border);
+  border-radius:.75rem;padding:.88rem 1.1rem;backdrop-filter:blur(8px)}
+.ot-title{font-size:.62rem;font-weight:600;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+.overs-list{display:flex;flex-direction:column;gap:.38rem}
+.over-row{display:flex;align-items:center;gap:.42rem}
+.over-num{font-size:.62rem;font-weight:700;color:var(--gold2);width:15px;text-align:right;flex-shrink:0}
+.balls-row{display:flex;gap:.32rem;flex-wrap:wrap}
+.bdot{width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:.7rem;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);
+  color:var(--muted);transition:transform .2s}
+.bdot.filled{animation:dotPop .24s ease-out}
+@keyframes dotPop{0%{transform:scale(0)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
+.bd-dot{background:rgba(148,163,184,.09);color:#94a3b8;border-color:rgba(148,163,184,.22)}
+.bd-run{background:rgba(46,204,113,.1);color:var(--green);border-color:rgba(46,204,113,.32)}
+.bd-four{background:rgba(56,189,248,.13);color:var(--blue);border-color:rgba(56,189,248,.38)}
+.bd-six{background:rgba(245,200,66,.13);color:var(--gold);border-color:rgba(245,200,66,.38)}
+.bd-out{background:rgba(231,76,60,.13);color:var(--red);border-color:rgba(231,76,60,.38)}
+.bd-ext{background:rgba(192,132,252,.1);color:var(--purple);border-color:rgba(192,132,252,.32)}
+
+/* ACTIONS */
+.action-area{display:flex;flex-direction:column;align-items:center;gap:.88rem;width:100%}
+.bat-btn{
+  position:relative;font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(1.4rem,5vw,1.75rem);letter-spacing:.12em;color:#0a1a06;
+  background:linear-gradient(135deg,var(--gold) 0%,#e6b820 40%,#c8920e 100%);
+  border:none;border-radius:3rem;padding:.72rem 3rem .6rem;
+  cursor:pointer;min-width:200px;user-select:none;overflow:hidden;
+  box-shadow:0 4px 20px rgba(245,200,66,.38),0 1px 0 rgba(255,255,255,.2) inset;
+  transition:transform .1s,box-shadow .1s}
+.bat-btn::after{content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(to bottom,rgba(255,255,255,.14),transparent);pointer-events:none}
+.bat-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(245,200,66,.52)}
+.bat-btn:active{transform:translateY(1px) scale(.97);box-shadow:0 2px 10px rgba(245,200,66,.28)}
+.bat-btn:disabled{background:linear-gradient(135deg,#2a2a2a,#1a1a1a);color:#444;cursor:not-allowed;box-shadow:none;transform:none}
+@keyframes ripple{0%{transform:scale(0);opacity:.6}100%{transform:scale(4);opacity:0}}
+.ripple-el{position:absolute;border-radius:50%;background:rgba(255,255,255,.32);
+  width:60px;height:60px;margin:-30px 0 0 -30px;pointer-events:none;animation:ripple .6s ease-out}
+.key-hint{font-size:.7rem;color:var(--muted);letter-spacing:.05em}
+.key-hint kbd{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);
+  border-radius:3px;padding:.1rem .38rem;font-size:.68rem;font-family:inherit}
+.action-row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;justify-content:center}
+.ctrl-btn{font-family:'Barlow',sans-serif;font-weight:600;font-size:.78rem;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  background:transparent;border:1px solid rgba(255,255,255,.1);
+  border-radius:2rem;padding:.42rem 1.25rem;cursor:pointer;
+  transition:color .2s,border-color .2s,background .2s;display:flex;align-items:center;gap:.35rem}
+.ctrl-btn:hover{color:var(--gold);border-color:var(--gold2);background:rgba(245,200,66,.06)}
+
+/* PARTICLE */
+.particle{position:fixed;pointer-events:none;z-index:40;width:8px;height:8px;border-radius:50%;animation:pFly 1s ease-out forwards}
+@keyframes pFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:var(--tx) scale(.18)}}
+
+/* GAME OVER */
+.go-overlay{position:fixed;inset:0;z-index:50;
+  background:rgba(0,0,0,.84);backdrop-filter:blur(7px);
+  display:flex;align-items:center;justify-content:center;padding:1rem;
+  opacity:0;pointer-events:none;transition:opacity .4s}
+.go-overlay.show{opacity:1;pointer-events:all}
+.go-card{background:#070f08;border:1px solid var(--border);border-radius:1.2rem;
+  padding:2.2rem 1.8rem;text-align:center;max-width:380px;width:100%;
+  box-shadow:0 18px 55px rgba(0,0,0,.6),0 0 55px rgba(245,200,66,.07);
+  transform:scale(.85) translateY(20px);transition:transform .4s cubic-bezier(.22,.68,0,1.2)}
+.go-overlay.show .go-card{transform:scale(1) translateY(0)}
+.go-emoji{font-size:3.2rem;line-height:1;margin-bottom:.4rem}
+.go-title{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;
+  letter-spacing:.1em;color:var(--gold);margin-bottom:.3rem}
+.go-score{font-family:'Bebas Neue',sans-serif;font-size:3.5rem;line-height:1;color:var(--text)}
+.go-detail{font-size:.85rem;color:var(--muted);margin:.45rem 0 .7rem}
+.go-mvp{background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.2);
+  border-radius:.6rem;padding:.6rem .9rem;margin-bottom:1.2rem;
+  display:flex;justify-content:space-around;gap:.5rem}
+.mvp-item{text-align:center}
+.mvp-lbl{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mvp-val{font-family:'Bebas Neue',sans-serif;font-size:1.18rem;color:var(--gold)}
+.go-btn{font-family:'Bebas Neue',sans-serif;font-size:1.22rem;letter-spacing:.1em;
+  color:#0a1a06;background:linear-gradient(135deg,var(--gold),#c8920e);
+  border:none;border-radius:2rem;padding:.58rem 2.4rem .48rem;
+  cursor:pointer;box-shadow:0 4px 18px rgba(245,200,66,.32);
+  transition:transform .1s,box-shadow .1s}
+.go-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(245,200,66,.48)}
+
+/* RESPONSIVE */
+@media(max-width:560px){
+  .players-panel{grid-template-columns:1fr;gap:.5rem}
+  .vs-divider{display:none}
+  .score-meta{gap:1.1rem}
+  .bat-btn{padding:.68rem 2rem .56rem;min-width:160px}
+  .bdot{width:23px;height:23px;font-size:.66rem}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer bg-grad"></div>
+<div class="bg-layer bg-stars"></div>
+<div class="fl fl1"></div><div class="fl fl2"></div>
+<div class="fl fl3"></div><div class="fl fl4"></div>
+
+<div class="wrap" id="wrap">
+
+  <header>
+    <div class="title">Cricket Blitz 🏏</div>
+    <div class="subtitle">5 Overs · Real Players · Tap to Bat</div>
+  </header>
+
+  <!-- PLAYERS -->
+  <div class="players-panel" id="playersPanel">
+    <div class="player-card" id="batCard">
+      <div class="batting-badge" id="batBadge">ON STRIKE</div>
+      <div class="pc-flag" id="batFlag">🏏</div>
+      <div class="pc-name" id="batName">—</div>
+      <div class="pc-role" id="batRole">—</div>
+      <div class="pc-stats">
+        <div><div class="stat-lbl">Runs</div><div class="stat-val" id="batRuns">0</div></div>
+        <div><div class="stat-lbl">Balls</div><div class="stat-val" id="batBalls">0</div></div>
+        <div><div class="stat-lbl">S/R</div><div class="stat-val" id="batSR">0</div></div>
+      </div>
+    </div>
+    <div class="vs-divider">
+      <div class="vs-dot"></div>
+      <div class="vs-text">vs</div>
+      <div class="vs-dot"></div>
+    </div>
+    <div class="bowler-card" id="bowlCard">
+      <div class="bc-flag" id="bowlFlag">⚡</div>
+      <div class="bc-name" id="bowlName">—</div>
+      <div class="bc-role" id="bowlRole">—</div>
+      <div class="bc-stats">
+        <div><div class="stat-lbl">Ovrs</div><div class="stat-val" id="bowlOvrs">0</div></div>
+        <div><div class="stat-lbl">Runs</div><div class="stat-val" id="bowlRuns">0</div></div>
+        <div><div class="stat-lbl">Wkts</div><div class="stat-val" id="bowlWkts">0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BATTING ORDER -->
+  <div class="batting-order">
+    <div class="bo-title">Batting Order</div>
+    <div class="bo-list" id="battingOrder"></div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div class="sb-wrap" id="sbWrap">
+    <div class="scoreboard" id="scoreboard">
+      <div class="sb-sweep" id="sbSweep"></div>
+      <div class="sb-ring" id="sbRing1"></div>
+      <div class="sb-ring" id="sbRing2"></div>
+      <div class="score-main">
+        <div class="score-runs" id="scoreRuns">0</div>
+        <div class="score-sep">/</div>
+        <div class="score-wkts" id="scoreWkts">0</div>
+      </div>
+      <div class="score-meta">
+        <div><div>Overs</div><div class="meta-val" id="mOvers">0.0</div></div>
+        <div><div>Run Rate</div><div class="meta-val" id="mRR">0.00</div></div>
+        <div><div>Balls Left</div><div class="meta-val" id="mBalls">30</div></div>
+        <div><div>Partnership</div><div class="meta-val" id="mPart">0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PITCH -->
+  <div class="pitch-visual" id="pitchVisual">
+    <div class="pitch-strip">
+      <div class="pitch-crease top"></div>
+      <div class="pitch-crease bot"></div>
+    </div>
+    <div class="wicket w-bowl">
+      <div class="stump"><div class="bail"></div></div>
+      <div class="stump"><div class="bail"></div></div>
+      <div class="stump"><div class="bail"></div></div>
+    </div>
+    <div class="wicket w-bat">
+      <div class="stump" id="s1"><div class="bail"></div></div>
+      <div class="stump" id="s2"><div class="bail"></div></div>
+      <div class="stump" id="s3"><div class="bail"></div></div>
+    </div>
+    <div class="bat-man" id="batMan">
+      <div class="bm-head"></div>
+      <div class="bm-body"><div class="bm-bat"></div></div>
+    </div>
+    <div class="ball" id="gameBall"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-area">
+    <div class="result-badge" id="resultBadge">—</div>
+    <div class="result-comm" id="resultComm"></div>
+  </div>
+
+  <!-- TIMER -->
+  <div class="timer-section" id="timerSection">
+    <div class="timer-lbl">⏱ Ball in</div>
+    <div class="timer-track"><div class="timer-bar" id="timerBar"></div></div>
+    <div class="timer-digs" id="timerDigs">7.0s</div>
+  </div>
+
+  <!-- OVER TRACKER -->
+  <div class="over-tracker">
+    <div class="ot-title">Ball by Ball</div>
+    <div class="overs-list" id="oversList"></div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="action-area">
+    <button class="bat-btn" id="batBtn" onclick="playBall(event)">🏏 &nbsp;HIT THE BALL</button>
+    <div class="key-hint">Press <kbd>Space</kbd> or <kbd>Enter</kbd> to bat</div>
+    <div class="action-row">
+      <button class="ctrl-btn" onclick="resetGame()">↺ Reset</button>
+      <button class="ctrl-btn" id="soundBtn" onclick="toggleSound()">
+        <span id="sndIcon">🔊</span><span id="sndLbl">Sound On</span>
+      </button>
+      <button class="ctrl-btn" onclick="newTeams()">⚙ New Teams</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="go-overlay" id="goOverlay">
+  <div class="go-card">
+    <div class="go-emoji" id="goEmoji">🏆</div>
+    <div class="go-title" id="goTitle">Innings Over!</div>
+    <div class="go-score" id="goScore">0/0</div>
+    <div class="go-detail" id="goDetail">in 5.0 overs</div>
+    <div class="go-mvp">
+      <div class="mvp-item"><div class="mvp-lbl">Top Scorer</div><div class="mvp-val" id="mvpBat">—</div></div>
+      <div class="mvp-item"><div class="mvp-lbl">Best Bowler</div><div class="mvp-val" id="mvpBowl">—</div></div>
+      <div class="mvp-item"><div class="mvp-lbl">Sixes Hit</div><div class="mvp-val" id="mvpSix">0</div></div>
+    </div>
+    <button class="go-btn" onclick="resetGame()">▶ Play Again</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   ROSTER  (12 batsmen, 8 bowlers)
+═══════════════════════════════════════ */
+const BATSMEN=[
+  {n:"Virat Kohli",    f:"🇮🇳",r:"Aggressive Bat", s:"aggressive"},
+  {n:"Rohit Sharma",   f:"🇮🇳",r:"Opening Bat",    s:"power"},
+  {n:"Jos Buttler",    f:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",r:"Wicket Keeper",  s:"aggressive"},
+  {n:"David Warner",   f:"🇦🇺",r:"Opening Bat",    s:"power"},
+  {n:"Kane Williamson",f:"🇳🇿",r:"Anchor Bat",     s:"steady"},
+  {n:"Babar Azam",     f:"🇵🇰",r:"Top Order",      s:"aggressive"},
+  {n:"AB de Villiers", f:"🇿🇦",r:"Mr. 360°",       s:"aggressive"},
+  {n:"Quinton de Kock",f:"🇿🇦",r:"Wicket Keeper",  s:"power"},
+  {n:"Rishabh Pant",   f:"🇮🇳",r:"Wicket Keeper",  s:"power"},
+  {n:"MS Dhoni",       f:"🇮🇳",r:"Captain Cool",   s:"finisher"},
+  {n:"Hardik Pandya",  f:"🇮🇳",r:"All-Rounder",    s:"aggressive"},
+  {n:"Steve Smith",    f:"🇦🇺",r:"Middle Order",   s:"steady"},
+];
+const BOWLERS=[
+  {n:"Jasprit Bumrah", f:"🇮🇳",r:"Fast Bowler",   s:"pace"},
+  {n:"Pat Cummins",    f:"🇦🇺",r:"Fast Bowler",   s:"pace"},
+  {n:"Kagiso Rabada",  f:"🇿🇦",r:"Fast Bowler",   s:"pace"},
+  {n:"Shaheen Afridi", f:"🇵🇰",r:"Swing Bowler",  s:"swing"},
+  {n:"Trent Boult",    f:"🇳🇿",r:"Swing Bowler",  s:"swing"},
+  {n:"Rashid Khan",    f:"🇦🇫",r:"Leg Spinner",   s:"spin"},
+  {n:"Yuzvendra Chahal",f:"🇮🇳",r:"Wrist Spinner", s:"spin"},
+  {n:"Mitchell Starc", f:"🇦🇺",r:"Left Arm Pace", s:"pace"},
+];
+/* Outcome weights per style [wide,nb,out,dot,1,2,3,4,6] cumulative % */
+const STYLES={
+  aggressive:[6,10,18,38,55,67,72,86,100],
+  power:     [7,11,20,42,58,69,74,86,100],
+  steady:    [5, 9,16,42,64,76,82,92,100],
+  finisher:  [7,11,20,38,52,63,68,80,100],
+  pace:      [9,14,28,52,68,78,83,92,100],
+  swing:     [10,15,30,54,70,80,85,93,100],
+  spin:      [8,13,26,50,67,78,83,92,100],
+};
+const O_KEYS=['wide','nb','out','dot',1,2,3,4,6];
+function genOutcome(style){
+  const t=STYLES[style]||STYLES.aggressive;
+  const r=Math.random()*100;
+  for(let i=0;i<t.length;i++)if(r<t[i])return O_KEYS[i];
+  return 6
+}
+
+/* ═══════════════════════════════════════
+   AUDIO ENGINE
+═══════════════════════════════════════ */
+let _ctx=null,soundOn=true;
+function ac(){if(!_ctx)try{_ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}return _ctx}
+function resumeAC(){const c=ac();if(c&&c.state==='suspended')c.resume()}
+function tone(o={}){
+  if(!soundOn)return;const c=ac();if(!c)return;
+  const{type='sine',f=440,f2=null,vol=.28,a=.01,s=.1,r=.15,d=0}=o;
+  const t=c.currentTime+d,g=c.createGain(),osc=c.createOscillator();
+  osc.type=type;osc.frequency.setValueAtTime(f,t);
+  if(f2)osc.frequency.linearRampToValueAtTime(f2,t+s);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);
+  g.gain.setValueAtTime(vol,t+s);g.gain.linearRampToValueAtTime(0,t+s+r);
+  osc.connect(g);g.connect(c.destination);osc.start(t);osc.stop(t+s+r+.06)
+}
+function sndHit(pw=1){
+  tone({type:'triangle',f:110,f2:55,vol:.42,a:.002,s:.04,r:.12});
+  tone({type:'sawtooth',f:700+pw*250,f2:180,vol:.22,a:.001,s:.012,r:.08});
+  for(let i=0;i<3;i++)tone({type:'square',f:2800+Math.random()*2400,vol:.032,a:.001,s:.006,r:.025,d:i*.003})
+}
+function sndFour(){
+  sndHit(2);
+  [[523,0],[659,.11],[784,.21]].forEach(([f,d])=>tone({f,vol:.16,a:.01,s:.08,r:.18,d}))
+}
+function sndSix(){
+  sndHit(3);
+  [[261,0],[329,.09],[392,.18],[523,.3],[659,.42],[784,.54]].forEach(([f,d])=>tone({f,vol:.2,a:.01,s:.1,r:.22,d}));
+  tone({type:'triangle',f:50,f2:28,vol:.46,a:.02,s:.18,r:.4,d:.05})
+}
+function sndWicket(){
+  sndHit(1);
+  [[440,.1],[330,.25]].forEach(([f,d])=>tone({f,f2:f*.5,vol:.18,a:.01,s:.12,r:.25,d}));
+  for(let i=0;i<5;i++)tone({type:'square',f:750+Math.random()*450,vol:.052,a:.001,s:.02,r:.05,d:.05+i*.04})
+}
+function sndDot(){tone({type:'triangle',f:190,f2:140,vol:.16,a:.005,s:.04,r:.1})}
+function sndRuns(n){for(let i=0;i<n;i++)tone({f:380+i*85,vol:.16,a:.01,s:.06,r:.1,d:i*.08})}
+function sndExtra(){tone({f:340,f2:410,vol:.14,a:.01,s:.08,r:.1})}
+function sndTick(u){tone({type:'square',f:u?900:640,vol:u?.1:.052,a:.001,s:.018,r:.04})}
+function sndTimerOut(){tone({type:'sawtooth',f:280,f2:140,vol:.28,a:.01,s:.15,r:.32})}
+function sndGameOver(){[[392,0],[330,.14],[294,.28],[261,.48]].forEach(([f,d])=>tone({f,vol:.22,a:.02,s:.15,r:.32,d}))}
+function toggleSound(){
+  soundOn=!soundOn;
+  document.getElementById('sndIcon').textContent=soundOn?'🔊':'🔇';
+  document.getElementById('sndLbl').textContent=soundOn?'Sound On':'Sound Off'
+}
+
+/* ═══════════════════════════════════════
+   TIMER
+═══════════════════════════════════════ */
+const T_SECS=7;let tIv=null,tRem=T_SECS;
+function startTimer(){
+  clearInterval(tIv);tRem=T_SECS;drawTimer(tRem);
+  tIv=setInterval(()=>{
+    tRem-=.1;drawTimer(tRem);
+    const r=Math.round(tRem*10)/10;
+    if(tRem<=3&&Math.abs(r-Math.round(r))<.12)sndTick(tRem<=1.5);
+    if(tRem<=0){clearInterval(tIv);tRem=0;drawTimer(0);
+      if(!gs.over&&!gs.animating){sndTimerOut();playBall(null)}}
+  },100)
+}
+function stopTimer(){clearInterval(tIv);tIv=null}
+function drawTimer(rem){
+  const pct=Math.max(0,rem/T_SECS);
+  const bar=document.getElementById('timerBar'),dig=document.getElementById('timerDigs');
+  bar.style.width=(pct*100)+'%';
+  const lvl=rem<=1.5?'crit':rem<=3?'warn':'';
+  bar.className='timer-bar'+(lvl?' '+lvl:'');
+  dig.className='timer-digs'+(lvl?' '+lvl:'');
+  dig.textContent=Math.max(0,rem).toFixed(1)+'s'
+}
+
+/* ═══════════════════════════════════════
+   GAME STATE & PLAYERS
+═══════════════════════════════════════ */
+const OVERS=5,TOTAL=OVERS*6,MAX_WKT=10;
+let gs={};
+let batters=[],bowlers=[];
+let batIdx=0,bowlIdx=0;
+let bStats=[],wStats=[];
+let partnership=0,totalSix=0;
+
+function shuffle(a){return[...a].sort(()=>Math.random()-.5)}
+function pick(a,n){return shuffle(a).slice(0,n)}
+
+function initPlayers(){
+  batters=pick(BATSMEN,8);bowlers=pick(BOWLERS,4);
+  batIdx=0;bowlIdx=0;
+  bStats=batters.map(()=>({runs:0,balls:0,out:false}));
+  wStats=bowlers.map(()=>({balls:0,runs:0,wkts:0}));
+  partnership=0;totalSix=0
+}
+
+function initState(){
+  gs={runs:0,wickets:0,ballsPlayed:0,currentOver:0,ballInOver:0,
+      overs:[],curOverBalls:[],over:false,animating:false};
+  for(let i=0;i<OVERS;i++)gs.overs.push([])
+}
+
+/* ═══════════════════════════════════════
+   COMMENTARY
+═══════════════════════════════════════ */
+const COMM={
+  dot:["Played and missed!","Tight line — dot ball.","Well defended.","Dot ball, pressure mounts."],
+  1:  ["Quick single!","Smart cricket.","Rotates the strike.","Nudged for one."],
+  2:  ["Good placement, two!","Driven for a couple.","Nice running — two."],
+  3:  ["Misfield — three!","Great running, three runs."],
+  4:  ["FOUR! Cracking drive!","Races to the rope!","Beautifully timed!","Through the gap — FOUR!"],
+  6:  ["SIX! MASSIVE HIT!","INTO THE STANDS!","MAXIMUM! What a blow!","CLEAR THE ROPES — SIX!"],
+  out:["WICKET! Stumps shattered!","BOWLED! Clean as a whistle!","OUT! What a delivery!","Gone! That's a BIG one!"],
+  wide:["Wide down leg.","Strays off target — wide."],
+  nb:  ["No-ball! Overstepped.","Free hit incoming!"],
+};
+function rndComm(k){const a=COMM[k]||COMM.dot;return a[~~(Math.random()*a.length)]}
+
+/* ═══════════════════════════════════════
+   PLAY BALL
+═══════════════════════════════════════ */
+function playBall(e){
+  if(gs.over||gs.animating)return;
+  resumeAC();stopTimer();
+
+  if(e&&e.clientX){
+    const btn=document.getElementById('batBtn'),rp=document.createElement('span');
+    rp.className='ripple-el';
+    const rc=btn.getBoundingClientRect();
+    rp.style.left=(e.clientX-rc.left)+'px';rp.style.top=(e.clientY-rc.top)+'px';
+    btn.appendChild(rp);setTimeout(()=>rp.remove(),700)
+  }
+
+  gs.animating=true;document.getElementById('batBtn').disabled=true;
+
+  const bat=batters[batIdx];
+  const outcome=genOutcome(bat?bat.s:'aggressive');
+
+  // Sound
+  if     (outcome===6)              sndSix();
+  else if(outcome===4)              sndFour();
+  else if(outcome==='out')          sndWicket();
+  else if(outcome==='dot')          sndDot();
+  else if(outcome==='wide'||outcome==='nb')sndExtra();
+  else                              sndRuns(outcome);
+
+  // Bat swing
+  const bm=document.getElementById('batMan');
+  bm.classList.add('swing');setTimeout(()=>bm.classList.remove('swing'),500);
+
+  // Ball anim
+  const ball=document.getElementById('gameBall');
+  ball.className='ball';void ball.offsetWidth;
+  if(outcome==='out'){
+    ball.classList.add('a-wkt');
+    setTimeout(()=>['s1','s2','s3'].forEach(id=>{
+      const s=document.getElementById(id);
+      if(s){s.classList.add('fly');setTimeout(()=>s.classList.remove('fly'),600)}
+    }),350)
+  }else if(outcome===6){ball.classList.add('a-six');spawnP('#f5c842',22)}
+  else if(outcome===4) {ball.classList.add('a-four');spawnP('#38bdf8',15)}
+  else ball.classList.add(typeof outcome==='number'&&outcome>0?'a-run':'a-dot');
+
+  setTimeout(()=>{
+    applyOutcome(outcome);renderAll();gs.animating=false;
+    if(!gs.over){document.getElementById('batBtn').disabled=false;startTimer()}
+  },645)
+}
+
+function applyOutcome(o){
+  const legal=o!=='wide'&&o!=='nb';
+  const sym=o==='dot'?'•':o==='out'?'W':o==='wide'?'Wd':o==='nb'?'Nb':String(o);
+  gs.curOverBalls.push({result:o,symbol:sym});
+
+  let addR=0;
+  if(typeof o==='number')addR=o;
+  else if(o==='wide'||o==='nb')addR=1;
+  gs.runs+=addR;partnership+=addR;
+
+  // Batter stats
+  if(legal&&o!=='out'&&bStats[batIdx]){
+    bStats[batIdx].runs+=typeof o==='number'?o:0;
+    bStats[batIdx].balls++;
+    if(o===6)totalSix++;
+  }
+  // Bowler stats
+  if(wStats[bowlIdx]){
+    wStats[bowlIdx].runs+=addR;
+    if(legal){
+      wStats[bowlIdx].balls++;
+      if(wStats[bowlIdx].balls%6===0){}// overs counted inline
+    }
+    if(o==='out')wStats[bowlIdx].wkts++
+  }
+
+  // Wicket
+  if(o==='out'){
+    gs.wickets++;
+    if(bStats[batIdx])bStats[batIdx].out=true;
+    partnership=0;
+    batIdx=Math.min(batIdx+1,batters.length-1);
+    if(gs.wickets%2===0)bowlIdx=(bowlIdx+1)%bowlers.length
+  }
+
+  if(legal){
+    gs.ballsPlayed++;gs.ballInOver++;
+    if(gs.ballInOver===6){
+      gs.overs[gs.currentOver]=[...gs.curOverBalls];
+      gs.curOverBalls=[];gs.ballInOver=0;gs.currentOver++;
+      bowlIdx=(bowlIdx+1)%bowlers.length
+    }
+  }
+
+  showBadge(o);triggerSbAnim(o);
+
+  if(gs.ballsPlayed>=TOTAL||gs.wickets>=MAX_WKT){
+    gs.over=true;
+    if(gs.curOverBalls.length>0)gs.overs[gs.currentOver]=[...gs.curOverBalls];
+    stopTimer();drawTimer(T_SECS);
+    document.getElementById('timerSection').style.opacity='.32';
+    sndGameOver();setTimeout(showGameOver,900)
+  }
+}
+
+/* ═══════════════════════════════════════
+   SCOREBOARD ANIMATION
+═══════════════════════════════════════ */
+function triggerSbAnim(o){
+  if(o!==4&&o!==6)return;
+  const type=o===6?'six':'four';
+  const sb=document.getElementById('scoreboard');
+  const re=document.getElementById('scoreRuns');
+  const sw=document.getElementById('sbSweep');
+  const r1=document.getElementById('sbRing1');
+  const r2=document.getElementById('sbRing2');
+
+  sb.classList.remove('flash-four','flash-six');void sb.offsetWidth;sb.classList.add('flash-'+type);
+  sw.className='sb-sweep';void sw.offsetWidth;sw.classList.add('sweep-'+type);
+  r1.className='sb-ring';r2.className='sb-ring';void r1.offsetWidth;
+  r1.classList.add('ring-'+type);r2.classList.add('ring-'+type,'delay');
+  re.classList.remove('roll-up','color-four','color-six','pop');void re.offsetWidth;
+  re.classList.add('roll-up','color-'+type);
+
+  const old=document.querySelector('.score-banner');if(old)old.remove();
+  const bn=document.createElement('div');
+  bn.className='score-banner '+(o===6?'b-six':'b-four');
+  bn.textContent=o===6?'💥 SIX! +6':'🎯 FOUR! +4';
+  document.getElementById('sbWrap').appendChild(bn);
+  setTimeout(()=>bn.remove(),1600);
+
+  if(o===6){
+    const w=document.getElementById('wrap');
+    w.classList.remove('shake');void w.offsetWidth;
+    w.classList.add('shake');setTimeout(()=>w.classList.remove('shake'),500)
+  }
+}
+
+/* ═══════════════════════════════════════
+   RENDER
+═══════════════════════════════════════ */
+function renderAll(){
+  const re=document.getElementById('scoreRuns');
+  re.textContent=gs.runs;re.classList.remove('pop');void re.offsetWidth;re.classList.add('pop');
+  document.getElementById('scoreWkts').textContent=gs.wickets;
+  document.getElementById('mOvers').textContent=gs.currentOver+'.'+gs.ballInOver;
+  const tb=gs.currentOver*6+gs.ballInOver;
+  document.getElementById('mRR').textContent=tb>0?((gs.runs/tb)*6).toFixed(2):'0.00';
+  document.getElementById('mBalls').textContent=Math.max(0,TOTAL-gs.ballsPlayed);
+  document.getElementById('mPart').textContent=partnership;
+  renderPlayers();renderBattingOrder();renderOverTracker()
+}
+
+function renderPlayers(){
+  const bat=batters[batIdx],bs=bStats[batIdx]||{runs:0,balls:0,out:false};
+  if(bat){
+    document.getElementById('batFlag').textContent=bat.f;
+    document.getElementById('batName').textContent=bat.n;
+    document.getElementById('batRole').textContent=bat.r;
+    const rv=document.getElementById('batRuns');
+    rv.textContent=bs.runs;rv.classList.remove('pop-anim');void rv.offsetWidth;rv.classList.add('pop-anim');
+    document.getElementById('batBalls').textContent=bs.balls;
+    document.getElementById('batSR').textContent=bs.balls>0?Math.round((bs.runs/bs.balls)*100):0;
+    const card=document.getElementById('batCard');
+    card.classList.toggle('batting',!bs.out);card.classList.toggle('out-card',bs.out);
+    document.getElementById('batBadge').textContent=bs.out?'OUT':'ON STRIKE';
+    document.getElementById('batBadge').className=bs.out?'out-badge':'batting-badge';
+  }
+  const bowl=bowlers[bowlIdx],ws=wStats[bowlIdx]||{balls:0,runs:0,wkts:0};
+  if(bowl){
+    document.getElementById('bowlFlag').textContent=bowl.f;
+    document.getElementById('bowlName').textContent=bowl.n;
+    document.getElementById('bowlRole').textContent=bowl.r;
+    document.getElementById('bowlOvrs').textContent=Math.floor(ws.balls/6)+'.'+(ws.balls%6);
+    document.getElementById('bowlRuns').textContent=ws.runs;
+    document.getElementById('bowlWkts').textContent=ws.wkts
+  }
+}
+
+function renderBattingOrder(){
+  const el=document.getElementById('battingOrder');el.innerHTML='';
+  batters.forEach((p,i)=>{
+    const st=bStats[i];const div=document.createElement('div');
+    let cls='bp-waiting',dc='bd-waiting';
+    if(i===batIdx&&!st.out){cls='bp-batting';dc='bd-batting'}
+    else if(st.out){cls='bp-out';dc='bd-out'}
+    div.className='bo-player '+cls;
+    const surname=p.n.split(' ').pop();
+    div.innerHTML=`<div class="bo-dot ${dc}"></div>${p.f} ${surname}${st.out?' ('+st.runs+')':''}`;
+    el.appendChild(div)
+  })
+}
+
+function renderOverTracker(){
+  const list=document.getElementById('oversList');list.innerHTML='';
+  for(let o=0;o<OVERS;o++){
+    const row=document.createElement('div');row.className='over-row';
+    const num=document.createElement('div');num.className='over-num';num.textContent=o+1;row.appendChild(num);
+    const br=document.createElement('div');br.className='balls-row';
+    const balls=o<gs.currentOver?gs.overs[o]:o===gs.currentOver?gs.curOverBalls:[];
+    for(let b=0;b<6;b++){
+      const d=document.createElement('div');d.className='bdot';
+      if(b<balls.length){
+        const bl=balls[b];d.classList.add('filled');
+        const r=bl.result;
+        if     (r==='dot')           d.classList.add('bd-dot');
+        else if(r==='out')           d.classList.add('bd-out');
+        else if(r===4)               d.classList.add('bd-four');
+        else if(r===6)               d.classList.add('bd-six');
+        else if(r==='wide'||r==='nb')d.classList.add('bd-ext');
+        else if(typeof r==='number') d.classList.add('bd-run');
+        d.textContent=bl.symbol
+      }
+      br.appendChild(d)
+    }
+    row.appendChild(br);list.appendChild(row)
+  }
+}
+
+/* ═══════════════════════════════════════
+   RESULT BADGE
+═══════════════════════════════════════ */
+function showBadge(o){
+  const b=document.getElementById('resultBadge');
+  const c=document.getElementById('resultComm');
+  b.className='result-badge';c.style.animation='none';void b.offsetWidth;
+  const MAP={
+    dot:['• DOT','r-dot','dot'],1:['1 RUN','r-run','1'],2:['2 RUNS','r-run','2'],
+    3:['3 RUNS','r-run','3'],4:['FOUR! 🎯','r-four','4'],6:['SIX! 💥','r-six','6'],
+    out:['OUT! 🚨','r-out','out'],wide:['WIDE +1','r-ext','wide'],nb:['NO BALL +1','r-ext','nb']
+  };
+  const[label,cls,ck]=MAP[o]||MAP.dot;
+  b.textContent=label;b.classList.add(cls,'show');
+  c.style.animation='';c.textContent=rndComm(ck);void c.offsetWidth;
+  c.style.animation='fadeIn .4s .3s forwards';c.style.opacity=0
+}
+
+/* ═══════════════════════════════════════
+   PARTICLES
+═══════════════════════════════════════ */
+function spawnP(color,count){
+  const pv=document.getElementById('pitchVisual');
+  const rc=pv.getBoundingClientRect();
+  const cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
+  const cols=color==='#f5c842'?['#f5c842','#fff176','#e6b820','#ffeb3b']:['#38bdf8','#7dd3fc','#0ea5e9','#bae6fd'];
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div');p.className='particle';
+    const ang=(360/count)*i+Math.random()*22,dist=60+Math.random()*100;
+    p.style.cssText=`left:${cx-4}px;top:${cy-4}px;background:${cols[~~(Math.random()*cols.length)]};--tx:translate(${Math.cos(ang*Math.PI/180)*dist}px,${Math.sin(ang*Math.PI/180)*dist}px);animation-duration:${.7+Math.random()*.5}s;animation-delay:${Math.random()*.1}s`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),1500)
+  }
+}
+
+/* ═══════════════════════════════════════
+   GAME OVER
+═══════════════════════════════════════ */
+function showGameOver(){
+  document.getElementById('goScore').textContent=`${gs.runs}/${gs.wickets}`;
+  document.getElementById('goDetail').textContent=`in ${gs.currentOver}.${gs.ballInOver} overs`;
+  let em='🏏',ti='Innings Complete!';
+  if(gs.wickets>=MAX_WKT){em='💀';ti='All Out!'}
+  else if(gs.runs>=100)  {em='🏆';ti='Century! Brilliant!'}
+  else if(gs.runs>=80)   {em='🎯';ti='Great Knock!'}
+  else if(gs.runs<35)    {em='😬';ti='Tough Day...'}
+  document.getElementById('goEmoji').textContent=em;
+  document.getElementById('goTitle').textContent=ti;
+  let topBat=null,topR=-1;
+  bStats.forEach((s,i)=>{if(s.runs>topR){topR=s.runs;topBat=batters[i]}});
+  let topBowl=null,topW=-1;
+  wStats.forEach((s,i)=>{if(s.wkts>topW){topW=s.wkts;topBowl=bowlers[i]}});
+  document.getElementById('mvpBat').textContent=topBat?topBat.n.split(' ').pop()+' '+topR+'*':'—';
+  document.getElementById('mvpBowl').textContent=topBowl?topBowl.n.split(' ').pop()+' '+topW+'w':'—';
+  document.getElementById('mvpSix').textContent=totalSix;
+  document.getElementById('batBtn').disabled=true;
+  document.getElementById('goOverlay').classList.add('show')
+}
+
+/* ═══════════════════════════════════════
+   RESET / NEW TEAMS
+═══════════════════════════════════════ */
+function resetGame(){
+  document.getElementById('goOverlay').classList.remove('show');
+  document.getElementById('resultBadge').className='result-badge';
+  document.getElementById('resultBadge').textContent='—';
+  document.getElementById('resultComm').textContent='';
+  document.getElementById('gameBall').className='ball';
+  document.getElementById('timerSection').style.opacity='1';
+  // Keep same teams, reset stats only
+  batIdx=0;bowlIdx=0;
+  bStats=batters.map(()=>({runs:0,balls:0,out:false}));
+  wStats=bowlers.map(()=>({balls:0,runs:0,wkts:0}));
+  partnership=0;totalSix=0;
+  initState();renderAll();
+  document.getElementById('batBtn').disabled=false;
+  document.getElementById('batBtn').focus();
+  startTimer()
+}
+
+function newTeams(){
+  document.getElementById('goOverlay').classList.remove('show');
+  document.getElementById('resultBadge').className='result-badge';
+  document.getElementById('resultBadge').textContent='—';
+  document.getElementById('resultComm').textContent='';
+  document.getElementById('gameBall').className='ball';
+  document.getElementById('timerSection').style.opacity='1';
+  initPlayers();initState();renderAll();
+  document.getElementById('batBtn').disabled=false;
+  document.getElementById('batBtn').focus();
+  startTimer()
+}
+
+/* ═══════════════════════════════════════
+   KEYBOARD
+═══════════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if((e.code==='Space'||e.code==='Enter')&&!gs.over&&!gs.animating){
+    e.preventDefault();resumeAC();playBall(null)
+  }
+  if(e.code==='KeyM')toggleSound()
+});
+
+/* ═══════════════════════════════════════
+   BOOT
+═══════════════════════════════════════ */
+initPlayers();initState();renderAll();startTimer();
+</script>
+</body>
+</html>
